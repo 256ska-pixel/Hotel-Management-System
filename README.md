@@ -1,23 +1,32 @@
-# Implement functionality using which customers can browse the Hotel rooms.
+# Hotel Management System — Low-Level Design (LLD)
 
-## Problem Statement
-You are building a Hotel Management System. As a part of this system, you need to implement functionality using which customers can browse the hotel rooms.
+An object-oriented backend implementation demonstrating clean Low-Level Design principles, SOLID architecture, and modular separation of concerns in Python.
 
-## Assignment
+## Design Principles & Patterns Applied
 
-Your task is to implement the following functionality in the system.
+- **Layered Architecture**: Strict decoupling across `Controller`, `Service`, `Repository`, and `Domain Model` layers so business rules remain independent of transport contracts and persistence mechanisms.
+- **Dependency Inversion & Injection**: Services depend on abstract repository interfaces (`ABC`) rather than concrete storage implementations, enabling seamless unit testing and extensibility.
+- **DTO Pattern (Data Transfer Objects)**: Request and response payloads are isolated from internal domain entities to prevent tight coupling and over-exposure of internal state.
+- **Repository Pattern**: Encapsulates data access, ID generation, and query logic behind clean collection-like abstractions.
+- **Domain-Driven Exception Handling**: Custom domain exceptions bubble up from the service layer and are translated into standardized response statuses at the controller boundary.
+- **Single Responsibility Principle (SRP)**: Dedicated entities and services handle distinct lifecycles—room catalog management, session tracking, multi-room booking aggregation, and tax/charge calculation.
 
-#### Requirements
+## Class & Component Architecture
 
-1. The get rooms request will get room type as input. The room type can be either "deluxe" or "super_deluxe" or "suite".
-2. If an invalid room type is given to this functionality, we should get an error.
-3. When a valid room type is given, you need to get the rooms from the database and filter the rooms based on the input type passed and return in the response.
-4. If room type is not given, you need to return all the rooms in response.
-
-#### Instructions
-
-* Refer the `getRooms` function in RoomController class.
-* Refer the `GetRoomsRequestDto` and `GetRoomsResponseDto` classes for understanding the expected input and output to the functionality.
-* Refer the models package for reference of the models.
-* Implement the RoomRepository and RoomService interfaces to achieve the above requirements.
-* Please implement an in memory database to store the rooms. You can use any data structure of your choice to store the rooms.
+```text
+[Client / Tests]
+       │
+       ▼
+┌──────────────┐     Request / Response DTOs
+│ Controllers  │ ◄──────────────────────────► [DTO Layer]
+└──────┬───────┘
+       │ Delegates business workflows
+       ▼
+┌──────────────┐     Domain Exceptions
+│   Services   │ ◄──────────────────────────► [Exception Hierarchy]
+└──────┬───────┘
+       │ Depends on abstractions
+       ▼
+┌──────────────┐     Manages lifecycle
+│ Repositories │ ◄──────────────────────────► [Domain Models & Enums]
+└──────────────┘
